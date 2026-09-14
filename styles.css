@@ -324,21 +324,13 @@ img { max-width: 100%; }
   gap: 0.85rem;
   min-width: 0;
 }
-.cert-logo {
-  width: 52px;
-  height: 52px;
-  flex: 0 0 52px;
-  border-radius: 10px;
-  padding: 0;
-}
-.cert-logo--ccna {
-  background: #06121C;
-  border-color: #06121C;
-  padding: 0;
+.cert-item .org-logo {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
 }
 .cert-logo--nercomp {
   background: #F4F7F2;
-  padding: 0;
 }
 .cert-name {
   margin: 0;
