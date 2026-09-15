@@ -167,7 +167,7 @@ img { max-width: 100%; }
 }
 .hero-facts span { color: var(--muted); font-size: 0.92rem; }
 
-.section { padding: 3.6rem 0; }
+.section { padding: 4.4rem 0; }
 .section.tint {
   background: rgba(255, 255, 255, 0.55);
   border-block: 1px solid var(--line);
@@ -183,12 +183,15 @@ img { max-width: 100%; }
 .section .narrow > p { font-size: 1.05rem; }
 
 .interests-label {
-  margin: 1.6rem 0 0.55rem;
+  margin: 1.85rem 0 0.65rem;
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--muted);
+}
+.narrow > p + .interests-label {
+  margin-top: 1.65rem;
 }
 .skill-row {
   list-style: none;
@@ -196,13 +199,19 @@ img { max-width: 100%; }
   padding: 0; margin: 0;
 }
 .skill-row li {
-  padding: 0.4rem 0.7rem;
-  border: 1px solid var(--line);
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #b8c4cc;
   border-radius: 999px;
   background: #fff;
   color: var(--ink);
   font-size: 0.86rem;
   font-weight: 500;
+  box-shadow: 0 1px 2px rgba(16, 24, 32, 0.05);
+}
+.skill-row--tech li {
+  /* Same visual weight as Leadership / Research pills — only content differs */
+  padding: 0.4rem 0.75rem;
+  font-size: 0.86rem;
 }
 .pubs li {
   position: relative;
@@ -227,10 +236,26 @@ img { max-width: 100%; }
   padding: 1.25rem 0 0;
   border-top: 1px solid var(--line);
 }
-.timeline h3, .split h3 {
+.timeline h3, .split h3, .split h4 {
   margin: 0;
   font-size: 1.15rem;
   letter-spacing: -0.01em;
+  font-weight: 600;
+}
+.award-group + .award-group {
+  margin-top: 2.2rem;
+}
+.award-group-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.award-group .split:has(> :only-child) {
+  grid-template-columns: 1fr;
 }
 .exp-header {
   display: block;
@@ -484,6 +509,8 @@ img { max-width: 100%; }
   .site-nav.open { display: flex; }
   .site-nav a { padding: 0.55rem 0; border-bottom: 1px solid var(--line); }
   .contact-list li { grid-template-columns: 1fr; gap: 0.2rem; }
+  .pub-cite { min-width: 4.75rem; }
+  .award-group .split:has(> :only-child) { grid-template-columns: 1fr; }
 }
 
 /*
@@ -496,15 +523,17 @@ img { max-width: 100%; }
 .hero-stats {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 14px;
   margin: 1.75rem 0 1.75rem;
+  max-width: 44rem;
 }
 
 .hero-stat {
-  padding: 0.85rem 1rem;
+  padding: 0.95rem 1.05rem;
   border-radius: 10px;
   background: #fff;
   border: 1px solid var(--line);
+  min-width: 0;
 }
 
 .hero-stat-value {
@@ -518,16 +547,17 @@ img { max-width: 100%; }
 
 .hero-stat-label {
   display: block;
-  margin-top: 0.2rem;
-  font-size: 0.75rem;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
   color: var(--muted);
   line-height: 1.35;
 }
 
-/* Mobile: 4-across gets cramped under ~480px, drop to a 2x2 grid */
-@media (max-width: 480px) {
+/* Mobile: 4-across gets cramped under ~560px, drop to a 2x2 grid */
+@media (max-width: 560px) {
   .hero-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: none;
   }
 }
 
@@ -566,6 +596,7 @@ img { max-width: 100%; }
 
 .pub-cite {
   flex-shrink: 0;
+  min-width: 6.4rem;
   font-family: var(--display);
   font-weight: 700;
   font-size: 0.92rem;
@@ -573,7 +604,18 @@ img { max-width: 100%; }
 }
 
 .pub-line {
+  flex: 1;
+  min-width: 0;
   color: var(--ink);
+}
+
+.pub-extra {
+  color: var(--muted);
+  font-weight: 500;
+}
+.pub-extra::before {
+  content: " · ";
+  color: var(--muted);
 }
 
 .pub-line em { color: var(--ink); font-style: italic; }
