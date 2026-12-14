@@ -1,5 +1,16 @@
 document.getElementById("year").textContent = String(new Date().getFullYear());
 
+// TODO: paste Cloudflare Web Analytics token
+var CLOUDFLARE_WEB_ANALYTICS_TOKEN = "";
+(function () {
+  if (!CLOUDFLARE_WEB_ANALYTICS_TOKEN) return;
+  var s = document.createElement("script");
+  s.defer = true;
+  s.src = "https://static.cloudflareinsights.com/beacon.min.js";
+  s.setAttribute("data-cf-beacon", JSON.stringify({ token: CLOUDFLARE_WEB_ANALYTICS_TOKEN }));
+  document.head.appendChild(s);
+})();
+
 const toggle = document.querySelector(".nav-toggle");
 const nav = document.querySelector(".site-nav");
 if (toggle && nav) {
@@ -55,16 +66,20 @@ if (toggle && nav) {
     }
   }
 
-  // 2. Count-up hero stats
+  // Shared publication metrics live in #pub-metrics (data-citations, data-h-index, data-i10-index).
+
+  // 2. Count-up hero stats — markup already has the final value for no-JS.
   var countEls = document.querySelectorAll("[data-count-to]");
   if (countEls.length) {
     var animateCount = function (el) {
       var target = parseFloat(el.getAttribute("data-count-to"));
       var suffix = el.getAttribute("data-count-suffix") || "";
+      var finalText = (isNaN(target) ? el.textContent.trim() : String(Math.round(target))) + suffix;
       if (prefersReducedMotion || isNaN(target)) {
-        el.textContent = target + suffix;
+        el.textContent = finalText;
         return;
       }
+      el.textContent = "0" + suffix;
       var duration = 900;
       var start = null;
       var from = 0;
@@ -154,5 +169,89 @@ if (toggle && nav) {
 
   menu.querySelectorAll("a").forEach(function (link) {
     link.addEventListener("click", closeMenu);
+  });
+})();
+
+// === Contact form: client-side validation + FormSubmit AJAX ===
+(function () {
+  var form = document.getElementById("contact-form");
+  var status = document.getElementById("contact-form-status");
+  if (!form || !status) return;
+
+  var endpoint = form.getAttribute("action");
+  var ajaxEndpoint = endpoint.replace("https://formsubmit.co/", "https://formsubmit.co/ajax/");
+
+  function setStatus(message, kind) {
+    status.textContent = message;
+    status.className = "form-status" + (kind ? " form-status--" + kind : "");
+  }
+
+  function fieldValue(name) {
+    var field = form.elements[name];
+    return field ? String(field.value || "").trim() : "";
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    setStatus("", "");
+
+    var honey = fieldValue("_honey");
+    if (honey) {
+      setStatus("Thanks — your message has been sent.", "success");
+      form.reset();
+      return;
+    }
+
+    var name = fieldValue("name");
+    var email = fieldValue("email");
+    var subject = fieldValue("subject");
+    var message = fieldValue("message");
+    var emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+    if (name.length < 2) {
+      setStatus("Please enter your name.", "error");
+      form.elements.name.focus();
+      return;
+    }
+    if (!emailOk) {
+      setStatus("Please enter a valid email address.", "error");
+      form.elements.email.focus();
+      return;
+    }
+    if (subject.length < 3) {
+      setStatus("Please add a short subject.", "error");
+      form.elements.subject.focus();
+      return;
+    }
+    if (message.length < 10) {
+      setStatus("Please write a slightly longer message.", "error");
+      form.elements.message.focus();
+      return;
+    }
+
+    var payload = new FormData(form);
+    var submitBtn = form.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
+    setStatus("Sending…", "");
+
+    fetch(ajaxEndpoint, {
+      method: "POST",
+      body: payload,
+      headers: { Accept: "application/json" }
+    })
+      .then(function (res) {
+        if (!res.ok) throw new Error("Request failed");
+        return res.json().catch(function () { return {}; });
+      })
+      .then(function () {
+        setStatus("Thanks — your message has been sent.", "success");
+        form.reset();
+      })
+      .catch(function () {
+        setStatus("Something went wrong. Please email ahmadrathore@gmail.com directly.", "error");
+      })
+      .finally(function () {
+        if (submitBtn) submitBtn.disabled = false;
+      });
   });
 })();
